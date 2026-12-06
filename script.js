@@ -2,9 +2,13 @@ const candyTypes = ["Blue", "Green", "Orange", "Purple", "Red", "Yellow"];
 const width = 5;
 const cells = [...document.querySelectorAll(".cell")];
 const scoreDisplay = document.getElementById("scoreDisplay");
+const movesDisplay = document.getElementById("movesRemaining");
+
 let score = 0;
+let moves = 20;
 let draggedIndex = null;
 let targetIndex = null;
+let busy = false;
 
 function randomCandy() {
   return candyTypes[Math.floor(Math.random() * candyTypes.length)];
@@ -19,7 +23,7 @@ function createCandy(cell) {
 }
 
 function candyName(index) {
-  const image = cells[index].querySelector("img");
+  const image = cells[index]?.querySelector("img");
   return image ? image.src.split("/").pop() : null;
 }
 
@@ -37,16 +41,18 @@ function findMatches() {
       const index = row * width + col;
       const name = candyName(index);
       if (!name) continue;
-      if (col < width - 2 && name === candyName(index + 1) && name === candyName(index + 2)) {
-        let end = col + 2;
-        while (end + 1 < width && candyName(row * width + end + 1) === name) end++;
-        for (let c = col; c <= end; c++) matches.add(row * width + c);
+
+      let horizontal = [index];
+      for (let c = col + 1; c < width && candyName(row * width + c) === name; c++) {
+        horizontal.push(row * width + c);
       }
-      if (row < width - 2 && name === candyName(index + width) && name === candyName(index + width * 2)) {
-        let end = row + 2;
-        while (end + 1 < width && candyName((end + 1) * width + col) === name) end++;
-        for (let r = row; r <= end; r++) matches.add(r * width + col);
+      if (horizontal.length >= 3) horizontal.forEach(value => matches.add(value));
+
+      let vertical = [index];
+      for (let r = row + 1; r < width && candyName(r * width + col) === name; r++) {
+        vertical.push(r * width + col);
       }
+      if (vertical.length >= 3) vertical.forEach(value => matches.add(value));
     }
   }
   return matches;
@@ -61,16 +67,16 @@ function clearMatches() {
   return true;
 }
 
-function refillBoard() {
+function dropCandies() {
   for (let col = 0; col < width; col++) {
-    const stack = [];
+    const remaining = [];
     for (let row = width - 1; row >= 0; row--) {
       const image = cells[row * width + col].querySelector("img");
-      if (image) stack.push(image);
+      if (image) remaining.push(image);
     }
     for (let row = width - 1; row >= 0; row--) {
       const cell = cells[row * width + col];
-      if (stack.length) cell.replaceChildren(stack.shift());
+      if (remaining.length) cell.replaceChildren(remaining.shift());
       else createCandy(cell);
     }
   }
@@ -78,25 +84,61 @@ function refillBoard() {
 
 function resolveBoard() {
   let rounds = 0;
-  while (clearMatches() && rounds++ < 10) refillBoard();
+  while (clearMatches() && rounds < 20) {
+    dropCandies();
+    rounds++;
+  }
+}
+
+function isAdjacent(first, second) {
+  const distance = Math.abs(first - second);
+  const sameRow = Math.floor(first / width) === Math.floor(second / width);
+  return (distance === 1 && sameRow) || distance === width;
+}
+
+function finishMove() {
+  moves--;
+  movesDisplay.textContent = String(moves);
+  if (moves <= 0) {
+    busy = true;
+    setTimeout(() => {
+      alert(`Game over! Your score: ${score}`);
+      location.reload();
+    }, 100);
+  }
 }
 
 cells.forEach((cell, index) => {
   cell.id = String(index);
-  cell.addEventListener("dragstart", () => { draggedIndex = index; });
-  cell.addEventListener("dragover", event => event.preventDefault());
-  cell.addEventListener("drop", event => { event.preventDefault(); targetIndex = index; });
-  cell.addEventListener("dragend", () => {
-    if (draggedIndex === null || targetIndex === null) return;
-    const distance = Math.abs(draggedIndex - targetIndex);
-    const adjacent = distance === 1 || distance === width;
-    const sameRow = Math.floor(draggedIndex / width) === Math.floor(targetIndex / width);
-    if (adjacent && (sameRow || distance === width)) {
-      swap(draggedIndex, targetIndex);
-      resolveBoard();
+  cell.addEventListener("dragstart", event => {
+    if (busy) {
+      event.preventDefault();
+      return;
     }
-    draggedIndex = null;
-    targetIndex = null;
+    draggedIndex = index;
+  });
+  cell.addEventListener("dragover", event => event.preventDefault());
+  cell.addEventListener("drop", event => {
+    event.preventDefault();
+    targetIndex = index;
+  });
+  cell.addEventListener("dragend", () => {
+    if (busy || draggedIndex === null || targetIndex === null) {
+      draggedIndex = targetIndex = null;
+      return;
+    }
+    if (isAdjacent(draggedIndex, targetIndex)) {
+      swap(draggedIndex, targetIndex);
+      if (findMatches().size) {
+        finishMove();
+        resolveBoard();
+      } else {
+        swap(draggedIndex, targetIndex);
+      }
+    }
+    draggedIndex = targetIndex = null;
   });
   createCandy(cell);
 });
+
+resolveBoard();

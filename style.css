@@ -64,3 +64,11 @@ body {
 .cell.drag-over {
   background-color: rgba(255, 255, 255, 0.3);
 }
+
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(5, min(16vw, 60px)); grid-template-rows: repeat(5, min(16vw, 60px)); gap: 4px; }
+  .cell { width: min(16vw, 60px); height: min(16vw, 60px); }
+  .cell img { width: 85%; height: 85%; object-fit: contain; }
+  .moves-box { font-size: 1.1rem; padding: 8px 14px; }
+  .logo { position: static; width: min(70vw, 260px); height: auto; margin: 12px 0; }
+}

@@ -1,46 +1,55 @@
 <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Candy Match</title>
-          <link rel="stylesheet" href="style.css">
-        </head>
-        <body>
-          <header><h1>Candy Match</h1></header>
-          <main>
-            <section class="status">
-              <p>Moves: <span id="movesRemaining">20</span></p>
-              <p>Score: <span id="scoreDisplay">0</span></p>
-            </section>
-            <div class="grid" id="board" aria-label="Candy game board">
-        <div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
-<div class="cell"></div>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Candy Crush Grid</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <img src="Images/CandyCrush.png" alt="Candy Crush Logo" class="logo" />
 
-            </div>
-          </main>
-        </body>
-        </html>
+    <div class="moves-box">
+      Moves Remaining : <span id="movesRemaining">20</span><br />
+      Score : <span id="scoreDisplay">0</span><br />
+    </div>
+
+    <div class="grid" id="board">
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
